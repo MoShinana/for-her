@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>For Okeri 🖤</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Georgia", serif;
+            background-color: #0e0e0e;
+            color: #eaeaea;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        
+        .container {
+            background-color: #161616;
+            padding: 35px;
+            border-radius: 14px;
+            width: 90%;
+            max-width: 520px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
+        }
+        
+        h1 {
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+        
+        .intro {
+            text-align: center;
+        }
+        
+        .intro p {
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            color: #d6d6d6;
+        }
+        
+        .btn {
+            padding: 12px 22px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: none;
+            background-color: #2b2b2b;
+            color: #ffffff;
+            cursor: pointer;
+        }
+        
+        .btn:active {
+            transform: scale(0.97);
+        }
+        
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        
+        .question-section {
+            display: none;
+        }
+        
+        .question-number {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #bbbbbb;
+        }
+        
+        .question-text {
+            margin-bottom: 15px;
+            font-size: 18px;
+            color: #ffffff;
+        }
+        
+        .option {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            cursor: pointer;
+        }
+        
+        .option input {
+            margin-right: 10px;
+            cursor: pointer;
+            accent-color: #2196f3;
+        }
+        
+        .option-label {
+            font-size: 16px;
+            cursor: pointer;
+            color: #e0e0e0;
+        }
+        
+        .next-btn {
+            margin-top: 20px;
+        }
+        
+        .error-message {
+            margin-top: 10px;
+            color: #ff6b81;
+            display: none;
+            font-size: 14px;
+        }
+        
+        .valentine-message {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 18px;
+            color: #ff6b81;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <!-- INTRO -->
+        <div id="intro" class="intro">
+            <h1>
+                Sup babes :)
+                <span style="font-size:14px; color:#aaa;">
+          (as in “hey”, not “how are you”)
+        </span>
+            </h1>
+            <p>
+                I made this for you to ask you something important.<br><br> Before the main question, I’ll need you to answer a few questions first. Don’t worry — they’re not hard. They shouldn’t be hard for you in the first place <br><br> I obviously
+                wasn’t going to ask you the normal way, because I like funny things. Anyway… good luck, sweetheart.<br><br> Go ahead and click <strong>Start</strong> — if you want. I’m not forcing you, hina.
+            </p>
+            <button class="btn" onclick="startTrivia()">Start</button>
+        </div>
+
+        <!-- QUIZ -->
+        <div id="quiz" class="question-section">
+            <div class="question-number" id="questionNumber"></div>
+            <div class="question-text" id="questionText"></div>
+
+            <div id="options"></div>
+
+            <div id="errorMessage" class="error-message">
+                Eishh, that's wrong sweetheart. Try again
+            </div>
+
+            <button type="button" id="nextBtn" class="btn next-btn" disabled>
+        Next
+      </button>
+
+            <div id="valentineMessage" class="valentine-message">
+                Thank you for your time babes. You passed! Excited for our first and hopefully not last Valentines Day together.
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const questions = [{
+            text: "During my childhood, I broke my left ____ when I jumped off a roof.",
+            options: ["Ankle", "Arm", "Foot"],
+            correct: 2
+        }, {
+            text: "Where is my birth town?",
+            options: ["Grootfontein", "Otavi", "Tsumeb"],
+            correct: 2
+        }, {
+            text: "What is my middle name?",
+            options: ["Pendukeni", "Panduleni", "Pandeni"],
+            correct: 1
+        }, {
+            text: "When is my birthday?",
+            options: ["26th of May", "25th of May", "24th of May"],
+            correct: 1
+        }, {
+            text: "Will you be my Valentine?",
+            options: ["Yes", "Yes 110%", "All of the above"],
+            correct: null
+        }];
+
+        let currentQuestion = 0;
+        let selectedIndex = null;
+
+        const intro = document.getElementById("intro");
+        const quiz = document.getElementById("quiz");
+        const questionNumber = document.getElementById("questionNumber");
+        const questionText = document.getElementById("questionText");
+        const optionsDiv = document.getElementById("options");
+        const nextBtn = document.getElementById("nextBtn");
+        const errorMessage = document.getElementById("errorMessage");
+        const valentineMessage = document.getElementById("valentineMessage");
+
+        function startTrivia() {
+            intro.style.display = "none";
+            quiz.style.display = "block";
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            questionNumber.textContent = `Question ${currentQuestion + 1}`;
+            questionText.textContent = q.text;
+            optionsDiv.innerHTML = "";
+            nextBtn.disabled = true;
+            selectedIndex = null;
+            errorMessage.style.display = "none";
+
+            const labels = ["A", "B", "C"];
+
+            q.options.forEach((option, index) => {
+                const optionDiv = document.createElement("div");
+                optionDiv.className = "option";
+
+                optionDiv.innerHTML = `
+          <input type="radio" name="option" id="opt${index}">
+          <label class="option-label" for="opt${index}">
+            ${labels[index]}&nbsp;&nbsp;${option}
+          </label>
+        `;
+
+                optionDiv.addEventListener("click", () => {
+                    optionDiv.querySelector("input").checked = true;
+                    selectedIndex = index;
+                    nextBtn.disabled = false;
+                    errorMessage.style.display = "none";
+                });
+
+                optionsDiv.appendChild(optionDiv);
+            });
+        }
+
+        nextBtn.addEventListener("click", () => {
+            const current = questions[currentQuestion];
+
+            if (current.correct !== null && selectedIndex !== current.correct) {
+                errorMessage.style.display = "block";
+                return;
+            }
+
+            if (currentQuestion === questions.length - 1) {
+                valentineMessage.style.display = "block";
+                nextBtn.style.display = "none";
+            } else {
+                currentQuestion++;
+                loadQuestion();
+            }
+        });
+    </script>
+</body>
+
+</html>
